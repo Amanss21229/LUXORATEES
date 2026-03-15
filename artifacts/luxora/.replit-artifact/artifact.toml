@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Luxora by Sansa Feel"
+version = "1.0.0"
+id = "artifacts/luxora"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 24512
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/luxora run dev"
+
+[services.env]
+PORT = "24512"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/luxora", "run", "build"]
+publicDir = "artifacts/luxora/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
