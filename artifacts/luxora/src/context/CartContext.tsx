@@ -29,13 +29,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setFavorites([]);
       return;
     }
-    getCart(user.uid).then(setCart);
-    getFavorites(user.uid).then(setFavorites);
+    // Load persisted data, silently ignore errors (Firebase may not be configured yet)
+    getCart(user.uid).then(setCart).catch(() => {});
+    getFavorites(user.uid).then(setFavorites).catch(() => {});
   }, [user]);
 
   const syncCart = async (newCart: CartItem[]) => {
     setCart(newCart);
-    if (user) await updateCart(user.uid, newCart);
+    if (user) {
+      try { await updateCart(user.uid, newCart); } catch {}
+    }
   };
 
   const addToCart = async (item: Omit<CartItem, "quantity">) => {
@@ -66,12 +69,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const toggleFavorite = async (productId: string) => {
     if (!user) return;
-    if (favorites.includes(productId)) {
-      await removeFavorite(user.uid, productId);
+    const isAlreadyFav = favorites.includes(productId);
+
+    // ── Optimistic update first so UI feels instant ──
+    if (isAlreadyFav) {
       setFavorites((f) => f.filter((id) => id !== productId));
+      try { await removeFavorite(user.uid, productId); } catch {}
     } else {
-      await addFavorite(user.uid, productId);
       setFavorites((f) => [...f, productId]);
+      try { await addFavorite(user.uid, productId); } catch {}
     }
   };
 

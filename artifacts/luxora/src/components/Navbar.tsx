@@ -299,7 +299,11 @@ export default function Navbar() {
               </div>
             ) : (
               <Link href="/login">
-                <button className="hidden sm:flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500 hover:bg-amber-400 text-black text-xs font-semibold tracking-wide transition-all duration-200 hover:scale-105 active:scale-95">
+                <button className={`hidden sm:flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-wide transition-all duration-200 hover:scale-105 active:scale-95 ${
+                  isDark
+                    ? "bg-amber-500 hover:bg-amber-400 text-black"
+                    : "bg-primary hover:bg-primary/90 text-white"
+                }`}>
                   {tr.signIn}
                 </button>
               </Link>

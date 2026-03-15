@@ -24,13 +24,8 @@ export async function createUserProfile(uid: string, name: string, email: string
   const snap = await getDoc(ref);
   if (!snap.exists()) {
     await setDoc(ref, {
-      uid,
-      name,
-      email,
-      photoURL,
-      cart: [],
-      favorites: [],
-      searchHistory: [],
+      uid, name, email, photoURL,
+      cart: [], favorites: [], searchHistory: [],
       createdAt: serverTimestamp(),
     });
   }
@@ -93,6 +88,7 @@ export async function getProduct(productId: string): Promise<Product | null> {
 export async function addProduct(data: Omit<Product, "productId" | "createdAt" | "updatedAt">) {
   const ref = await addDoc(collection(db, "products"), {
     ...data,
+    ratings: {},
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
@@ -107,6 +103,23 @@ export async function deleteProduct(productId: string) {
   await deleteDoc(doc(db, "products", productId));
 }
 
+/* ─── Rating ─────────────────────────────────────────────── */
+
+export async function rateProduct(productId: string, userId: string, rating: number): Promise<{ newRating: number; newCount: number }> {
+  const ref = doc(db, "products", productId);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) throw new Error("Product not found");
+
+  const data = snap.data();
+  const ratings: Record<string, number> = { ...(data.ratings || {}), [userId]: rating };
+  const values = Object.values(ratings);
+  const newRating = Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 10) / 10;
+  const newCount = values.length;
+
+  await updateDoc(ref, { ratings, rating: newRating, reviewCount: newCount, updatedAt: serverTimestamp() });
+  return { newRating, newCount };
+}
+
 /* ─── Orders ─────────────────────────────────────────────── */
 
 export async function createOrder(
@@ -119,16 +132,9 @@ export async function createOrder(
   paymentId: string
 ): Promise<string> {
   const ref = await addDoc(collection(db, "orders"), {
-    userId,
-    userName,
-    userEmail,
-    products,
-    totalAmount,
-    paymentStatus: "paid",
-    paymentMethod: "razorpay",
-    paymentId,
-    shippingInfo,
-    createdAt: serverTimestamp(),
+    userId, userName, userEmail, products, totalAmount,
+    paymentStatus: "paid", paymentMethod: "razorpay", paymentId,
+    shippingInfo, createdAt: serverTimestamp(),
   });
   return ref.id;
 }
