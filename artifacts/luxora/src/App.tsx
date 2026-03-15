@@ -3,6 +3,8 @@ import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
+import { ThemeProvider } from "@/context/ThemeContext";
+import { LanguageProvider } from "@/context/LanguageContext";
 import Navbar from "@/components/Navbar";
 import SplashPage from "@/pages/SplashPage";
 import LoginPage from "@/pages/LoginPage";
@@ -19,11 +21,11 @@ const queryClient = new QueryClient();
 
 function NotFound() {
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center text-center pt-20">
+    <div className="min-h-screen bg-background flex items-center justify-center text-center pt-20">
       <div>
-        <p className="text-white/20 text-6xl font-light mb-4">404</p>
-        <p className="text-white/40 text-xl mb-6">Page not found</p>
-        <a href="/" className="text-amber-400 hover:text-amber-300 text-sm">← Go Home</a>
+        <p className="text-foreground/20 text-6xl font-light mb-4">404</p>
+        <p className="text-foreground/40 text-xl mb-6">Page not found</p>
+        <a href="/" className="text-amber-500 hover:text-amber-400 text-sm">← Go Home</a>
       </div>
     </div>
   );
@@ -63,18 +65,22 @@ export default function App() {
   };
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <CartProvider>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            {!splashDone ? (
-              <SplashPage onComplete={handleSplashComplete} />
-            ) : (
-              <MainApp />
-            )}
-          </WouterRouter>
-        </CartProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <CartProvider>
+              <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+                {!splashDone ? (
+                  <SplashPage onComplete={handleSplashComplete} />
+                ) : (
+                  <MainApp />
+                )}
+              </WouterRouter>
+            </CartProvider>
+          </AuthProvider>
+        </QueryClientProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }
